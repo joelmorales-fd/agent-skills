@@ -1,5 +1,6 @@
 ---
 name: code-review-gap-investigation
+allowed-tools: [get_evidence, git_show]
 description: Investigate whether a code review missed an important issue, used the wrong frame, or stopped too early. Use when a later bug, benchmark result, or follow-up investigation suggests the original code review may have missed something meaningful and you need a disciplined way to decide whether a real review gap exists.
 ---
 

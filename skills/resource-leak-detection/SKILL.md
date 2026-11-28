@@ -1,5 +1,6 @@
 ---
 name: resource-leak-detection
+allowed-tools: [get_evidence, git_show]
 description: Detects resource leaks in code reviews and static analysis. Use when reviewing code that creates connections, threads, clients, file handles, or pooled resources. Use when investigating memory leaks, thread exhaustion, connection pool exhaustion, or file descriptor exhaustion. Use when code instantiates external clients inside request handlers or loops.
 ---
 

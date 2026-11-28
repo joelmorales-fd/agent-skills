@@ -1,5 +1,6 @@
 ---
 name: mutation-test-check
+allowed-tools: [get_evidence, git_show]
 description: Decide whether mutation testing is worth running, narrow it to the smallest useful scope, and turn surviving mutants into concrete test or review follow-up. Use when normal tests pass but you still need evidence that those tests would catch meaningful logic mistakes, when you want to know whether tests are actually strong, or when a review says code is covered by tests and you want proof.
 ---
 

@@ -1,6 +1,8 @@
 ---
 name: review-of-code-review
-description: Judge the quality of a code review artifact rather than the code under review. Use when comparing code review outputs, deciding whether a code review is trustworthy enough to act on, evaluating whether a prompt or workflow change improved code review quality, or checking whether a code review is grounded, complete enough, proportionate, and useful. If a review claims the code is well tested and you need proof, continue with `mutation-test-check`.
+allowed-tools: [get_evidence, git_show, call_skill]
+allowed-skills: [mutation-test-check, resource-leak-detection, observability-and-instrumentation, finding-investigation, code-review-gap-investigation]
+description: Judge the quality of a code review artifact rather than the code under review. Use when comparing code review outputs, deciding whether a code review is trustworthy enough to act on, evaluating whether a prompt or workflow change improved code review quality, or checking whether a code review is grounded, complete enough, proportionate, and useful.
 ---
 
 # Review of Code Review
@@ -29,7 +31,21 @@ Judge the code review as a decision-making artifact, not just a bag of individua
 - Triage benchmark validity rather than review quality
 - Re-review the code directly without using the review artifact as the object of judgment
 
-Use `finding-investigation`, `code-review-gap-investigation`, or `benchmark-failure-triage` for those.
+## Call specialists during the assessment
+
+You own the final verdict. Before scoring a material claim, **consult the relevant specialist**. Give it the claim, the original code review, and the reviewed diff. Ask it to cite the code or test that supports or contradicts the claim, then use its answer in your assessment.
+
+Call the specialists directly for the questions that affect the verdict:
+
+- **Test strength:** Ask `mutation-test-check` which assertion would fail if the claimed behavior changed. Distinguish a prediction from an executed test.
+- **Resource lifetime:** Ask `resource-leak-detection` what retains the resource, for how long, and what releases it or bounds its growth.
+- **Telemetry:** Ask `observability-and-instrumentation` what the signal records, as distinct from what the application enforces. For metrics, ask which labels create new series and what bounds their values.
+- **Disputed finding:** Ask `finding-investigation` to trace the specific claim when its reachability, impact, or severity is in doubt.
+- **Suspected omission:** Give `code-review-gap-investigation` the specific issue the review may have missed and ask whether the reviewed change supports it.
+
+If a finding raises more than one of these questions, consult each relevant specialist and assess the finding once. If none apply, assess the review directly.
+
+Weigh the returned evidence in the assessment: state what it confirms, changes, or leaves unresolved. If a specialist is unavailable or its answer is incomplete, say so; do not imply it ran or proved more than it did.
 
 ## Required Inputs
 
@@ -71,7 +87,7 @@ Ask first:
 
 - If I were the engineer receiving this review, would I trust it to decide my next step?
 
-That frames the review correctly.
+Before moving to Step 2, use the specialist answers you obtained above. Do not score first and leave the consultations as future work.
 
 ### Step 2: Score grounding
 

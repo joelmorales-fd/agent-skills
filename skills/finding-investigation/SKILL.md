@@ -1,5 +1,6 @@
 ---
 name: finding-investigation
+allowed-tools: [get_evidence, git_show]
 description: Decide whether a finding is grounded, weakly grounded, ungrounded, or needs more evidence. Use when a generated finding looks plausible but not yet trustworthy, when a reviewer challenges a finding, when a claim may overreach what cited code proves, or when you need to decide whether to keep, narrow, drop, or continue investigating a finding. If the missing proof is really test strength, continue with `mutation-test-check`.
 ---
 
