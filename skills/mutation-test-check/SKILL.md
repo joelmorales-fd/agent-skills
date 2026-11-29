@@ -154,6 +154,15 @@ Choose one next move only:
 - Stop and report that no mutation-testing tool is configured for this repo
 - Escalate to manual review of one suspicious survivor
 
+## Read-Only Review Consultation
+
+When invoked during a read-only code review assessment (no shell or test execution available):
+
+- Set `Baseline` to `Not run (static trace)` and `Tooling` to `Not run` — never claim a test passed, failed, or survived execution unless supplied run output proves it.
+- Before agreeing that a behavior is untested, inspect **every test file in the supplied diff and saved evidence** (not just the production method or the test files named by the review).
+- State: (1) the target behavior, (2) one plausible broken implementation, (3) the exact test file, input, and assertion that would catch or miss it, and (4) the **predicted** outcome.
+- If an existing test in the diff already asserts the behavior, report the counterexample clearly and distinguish what it covers from what remains untested (such as framework wiring or downstream behavior).
+
 ## Output Format
 
 Use this output every time:
@@ -168,10 +177,10 @@ Use this output every time:
 [exact file/module/package/test scope]
 
 ## Baseline
-Pass | Fail | Unstable
+Pass | Fail | Unstable | Not run (static trace)
 
 ## Tooling
-Configured | Missing | Unstable
+Configured | Missing | Unstable | Not run
 
 ## Outcome
 Useful signal | Useful with noise | Not worth it for this scope

@@ -26,26 +26,34 @@ Judge the code review as a decision-making artifact, not just a bag of individua
 
 ## When NOT to Use
 
-- Validate one finding in isolation
-- Investigate one specific missing issue
+- Validate one finding in isolation without evaluating the overall review
+- Investigate one specific missing issue without evaluating the overall review
 - Triage benchmark validity rather than review quality
 - Re-review the code directly without using the review artifact as the object of judgment
 
 ## Call specialists during the assessment
 
-You own the final verdict. Before scoring a material claim, **consult the relevant specialist**. Give it the claim, the original code review, and the reviewed diff. Ask it to cite the code or test that supports or contradicts the claim, then use its answer in your assessment.
+You own the final verdict. Before scoring, **challenge the claims that could actually change the verdict** by consulting the relevant specialist. Do not spend calls confirming findings that are already obvious from a single diff snippet. Prioritize:
+
+1. **Claims of absence** ("no test", "never exercised", "missing check") — ask `mutation-test-check` or `finding-investigation` to search **all files in the diff and saved evidence** for a counterexample before accepting the claim.
+2. **Disputed impact or severity** — ask the relevant specialist whether the code actually causes the claimed operational effect, or only a narrower effect.
+3. **Notable diff files or classes omitted by the review** — ask `code-review-gap-investigation` whether an unmentioned file in the diff (such as test/demo code under production sources) is a real omission.
+
+Frame every question to invite disproof (for example: *"Does any test in the diff already exercise this branch and assert the outcome? If so, cite it and state what remains untested."*), not confirmation (*"Is this finding grounded?"*).
 
 Call the specialists directly for the questions that affect the verdict:
 
-- **Test strength:** Ask `mutation-test-check` which assertion would fail if the claimed behavior changed. Distinguish a prediction from an executed test.
+- **Test strength / claimed test gaps:** Ask `mutation-test-check` which test assertion in the diff already catches the behavior, or which plausible broken version would still pass every existing assertion. Distinguish a static prediction from an executed test.
 - **Resource lifetime:** Ask `resource-leak-detection` what retains the resource, for how long, and what releases it or bounds its growth.
 - **Telemetry:** Ask `observability-and-instrumentation` what the signal records, as distinct from what the application enforces. For metrics, ask which labels create new series and what bounds their values.
 - **Disputed finding:** Ask `finding-investigation` to trace the specific claim when its reachability, impact, or severity is in doubt.
-- **Suspected omission:** Give `code-review-gap-investigation` the specific issue the review may have missed and ask whether the reviewed change supports it.
+- **Suspected omission:** Give `code-review-gap-investigation` the specific issue or omitted diff file the review may have missed and ask whether the reviewed change supports it.
 
 If a finding raises more than one of these questions, consult each relevant specialist and assess the finding once. If none apply, assess the review directly.
 
 Weigh the returned evidence in the assessment: state what it confirms, changes, or leaves unresolved. If a specialist is unavailable or its answer is incomplete, say so; do not imply it ran or proved more than it did.
+
+For each material recommendation in the review, decide whether to **keep**, **narrow**, **drop**, or **ask** the owner a focused question. Cite the decisive evidence—including counterexamples in the diff or tests—even when a specialist agreed with the review. If one decision-changing fact is still missing, name the path already checked, the missing fact, its owner, and what each answer would change; recommend waiting only if the answer could change the merge decision, and otherwise mark it non-blocking. Do not rewrite the original report.
 
 ## Required Inputs
 
@@ -95,6 +103,7 @@ Ask:
 
 - Does the review cite real files or behaviors?
 - Are major claims directly supported?
+- For any claim of absence ("untested", "never exercised", "missing check"), did you check **all test and source files in the diff** for a counterexample? If a counterexample exists, mark the claim contradicted and drop or narrow it.
 - Are conclusions inference-heavy without saying so?
 
 Score `Grounding` as `Strong`, `Acceptable`, `Weak`, or `Failing`.
@@ -136,7 +145,8 @@ Score `Proportionality`.
 Ask:
 
 - Are findings specific enough to verify or fix?
-- Is the next step clear?
+- Is the next step clear, and do the required fixes (`Must fix` / blockers) agree with the final merge verdict (`Approve` vs. `Request Changes` / `Approve after Fixes`)? If an item is marked "Must fix before merge" while the verdict says `Approve with Comments`, flag that contradiction explicitly.
+- Do proposed fixes actually work against the types/interfaces in the diff?
 - Do the findings separate distinct concerns cleanly?
 
 Score `Actionability`.
@@ -173,11 +183,11 @@ Use one safety verdict:
 - `Needs targeted second pass`
 - `Not safe to rely on`
 
-Use `Safe to act on` when the review is strong enough that a human can proceed confidently.
+Use `Safe to act on` when the review is strong enough that a human can proceed confidently, with **no refuted material finding** and **no contradiction between required fixes and the final merge verdict**.
 
-Use `Safe with caution` when the review is useful but has one or two weak spots that must be kept in mind.
+Use `Safe with caution` when the review is useful but has one or two weak spots (such as a refuted medium finding or a contradictory merge instruction) that must be kept in mind.
 
-Use `Needs targeted second pass` when the review is mostly useful but key areas need re-evaluation.
+Use `Needs targeted second pass` when the review is mostly useful but key areas need re-evaluation (for example, a contradicted finding combined with an inconsistent merge verdict or an important omission).
 
 Use `Not safe to rely on` when the review is too ungrounded, incomplete, noisy, or misprioritized to trust.
 
@@ -190,7 +200,7 @@ Choose one smallest improvement:
 - Require file evidence for every major claim
 - Add hotspot checklist for runtime-integration changes
 - Separate missing-finding analysis from generic review output
-- Drop low-confidence findings unless supported by code evidence
+- Drop unsupported assertions. Keep a focused open question when a concrete path has a material consequence and one missing fact would settle it.
 - Rebalance severity so high-risk issues are not buried
 
 ### Step 11: End with one next action
@@ -262,6 +272,12 @@ Ungrounded review | Missed-risk review | Inflated review | Noisy review | Under-
 ## Inflated Or Weak Findings
 - [finding or "None"]
 
+## Recommendation Dispositions
+- [finding/recommendation] -> Keep | Narrow | Drop | Ask — [decisive file/assertion/control evidence; flag any conflict between required fixes and the merge verdict]
+
+## Open Questions
+- [missing fact, owner, what each answer changes, and Hold vs. Non-blocking; or "None"]
+
 ## Smallest Improvement
 [one concrete change]
 
@@ -295,10 +311,10 @@ The workflow is drifting if:
 
 ## Boundaries
 
-This skill judges the review artifact itself. It does not own:
+This skill judges the review artifact itself and coordinates specialist consultations to verify material claims within that assessment. It does not own:
 
-- Validation of a single finding
-- Investigation of one specific missing issue
+- Standalone single-finding validation outside a review assessment
+- Standalone missing-issue investigation outside a review assessment
 - Benchmark execution or harness orchestration
 - Hook or runtime enforcement
 
