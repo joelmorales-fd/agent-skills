@@ -1,5 +1,6 @@
 ---
 name: security-and-hardening
+allowed-tools: [get_evidence, git_show]
 description: Hardens code against vulnerabilities. Use when handling user input, authentication, data storage, or external integrations. Use when building any feature that accepts untrusted data, manages user sessions, or interacts with third-party services.
 ---
 
@@ -376,6 +377,15 @@ try {
 await runAllowlistedAction(intent.action, intent.params);
 container.textContent = await llm.reply(userMessage);
 ```
+
+## Read-Only Review Consultation
+
+When consulted during a read-only code review assessment (no shell, scanner, or live environment available):
+
+- Identify: (1) the protected asset or action, (2) the trust boundary affected by the diff, (3) the actual control reached on the changed path, and (4) whether the code enforces a boundary or only records telemetry about it.
+- Do **not** demand duplicate authorization or validation checks if a shared policy or upstream boundary already enforces them on that path — and do **not** assume enforcement exists unless the evidence shows the path reaches it.
+- Do **not** cite `npm audit`, browser DevTools, or generic web-checklist items that cannot be verified in a read-only diff as proof of exposure.
+- If a security claim depends on deployment configuration, upstream caller trust, or policy wiring outside the diff/saved evidence, name the exact missing fact and owner so the parent can ask a conditional-hold question rather than asserting a vulnerability.
 
 ## Security Review Checklist
 

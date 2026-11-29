@@ -86,19 +86,25 @@ app.get('/data', async (req, res) => {
 
 **Go:**
 ```go
-// BAD: New client per request
+// BAD: New Transport per request (leaks idle connections) and unclosed response body
 func handler(w http.ResponseWriter, r *http.Request) {
-    client := &http.Client{}  // Creates transport
-    resp, _ := client.Get(url)
-    // Transport connections leak
+    client := &http.Client{Transport: &http.Transport{}}  // New pool per request
+    resp, err := client.Get(url)
+    if err != nil {
+        return
+    }
+    // resp.Body never closed; Transport idle connections never closed
 }
 
-// GOOD: Reuse client (or use http.DefaultClient)
+// GOOD: Reuse client/transport (or http.DefaultClient) and close response body after error check
 var client = &http.Client{
     Transport: &http.Transport{MaxIdleConns: 100},
 }
 func handler(w http.ResponseWriter, r *http.Request) {
-    resp, _ := client.Get(url)
+    resp, err := client.Get(url)
+    if err != nil {
+        return
+    }
     defer resp.Body.Close()
 }
 ```

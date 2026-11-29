@@ -1,5 +1,6 @@
 ---
 name: clean-code-guardian
+allowed-tools: [get_evidence, git_show]
 description: Enforces clean, pattern-matched code that fits the codebase. Use when you want code that matches existing patterns, adds no hidden abstractions, reshapes no data, and stays modular. Reviews implementations for structural violations.
 ---
 
@@ -92,6 +93,16 @@ New code must follow these rules. Flag any violation.
 | **Modular size** | Functions ≤50 lines, classes ≤300 lines, files ≤500 lines |
 | **Single responsibility** | Each unit has one reason to change |
 | **Meaningful names** | No short/cryptic names |
+
+## Read-Only Review Consultation
+
+When consulted during a read-only code review assessment (rather than a standalone implementation audit):
+
+- Distinguish **binding repository rules** and **observable defects** (hidden side effects, test-specific logic, test/demo code committed under production sources like `src/main`) from **design preferences** (file count, class count, or line-count guidelines).
+- Do **not** flag a new file, new class, or helper as a blocker solely because it is new; ask whether it makes the next real change or test harder to understand or maintain.
+- Flag test/demo classes placed under production sources (`src/main`) as a **placement/hygiene issue** (recommend moving or deleting if test-only), not as a proven production memory leak unless a reachable runtime owner is shown.
+- Check whether a review's **proposed refactor** actually improves the design (for example, changing a parameter to an interface that lacks the required method and casting internally hides coupling rather than removing it — keep the coupling observation, reject the broken fix).
+- Return a concise answer: the claim or file checked, the decisive code evidence, whether it is a defect / policy issue / non-blocking improvement / no finding, and the smallest useful correction.
 
 ## Output Format
 

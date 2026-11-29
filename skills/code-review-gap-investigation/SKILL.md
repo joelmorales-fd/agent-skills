@@ -200,19 +200,19 @@ Real gap | Partial gap | No meaningful gap | Needs more evidence
 Directly visible | Indirectly visible | Not meaningfully visible
 
 ## Gap Classification
-Hotspot miss | Evidence miss | Reasoning miss | Scope miss | Expectation miss
+Hotspot miss | Evidence miss | Reasoning miss | Scope miss | Expectation miss | Not applicable
 
 ## Detectability
-Clearly detectable | Detectable with normal diligence | Detectable only with specialized context | Not reasonably detectable
+Clearly detectable | Detectable with normal diligence | Detectable only with specialized context | Not reasonably detectable | Not applicable
 
 ## What The Review Covered
 - [point]
 
 ## What The Review Missed
-- [point]
+- [point or "None"]
 
 ## Why It Was Missed
-[short explanation]
+[short explanation, or "Not applicable" when Verdict is "No meaningful gap"]
 
 ## Smallest Improvement
 [one concrete change]
@@ -242,7 +242,7 @@ The workflow is drifting if:
 
 - Confirm the missing issue is stated in one sentence
 - Confirm the reviewed scope is fixed and the judgment is based only on evidence that was reasonably available
-- Confirm the output uses one primary classification and one detectability level
+- Confirm the output uses one primary classification and one detectability level (or `Not applicable` when `Verdict` is `No meaningful gap`)
 - Confirm the output ends with one smallest improvement and one next action
 
 ## Boundaries
