@@ -1,7 +1,7 @@
 ---
 name: review-of-code-review
 allowed-tools: [get_evidence, git_show, call_skill]
-allowed-skills: [mutation-test-check, resource-leak-detection, observability-and-instrumentation, finding-investigation, code-review-gap-investigation]
+allowed-skills: [mutation-test-check, resource-leak-detection, observability-and-instrumentation, finding-investigation, code-review-gap-investigation, clean-code-guardian, security-and-hardening]
 description: Judge the quality of a code review artifact rather than the code under review. Use when comparing code review outputs, deciding whether a code review is trustworthy enough to act on, evaluating whether a prompt or workflow change improved code review quality, or checking whether a code review is grounded, complete enough, proportionate, and useful.
 ---
 
@@ -48,6 +48,8 @@ Call the specialists directly for the questions that affect the verdict:
 - **Telemetry:** Ask `observability-and-instrumentation` what the signal records, as distinct from what the application enforces. For metrics, ask which labels create new series and what bounds their values.
 - **Disputed finding:** Ask `finding-investigation` to trace the specific claim when its reachability, impact, or severity is in doubt.
 - **Suspected omission:** Give `code-review-gap-investigation` the specific issue or omitted diff file the review may have missed and ask whether the reviewed change supports it.
+- **Clean code:** Ask `clean-code-guardian` whether the changed code violates clean-code rules.
+- **Security:** Ask `security-and-hardening` to verify security claims in the review and check changed paths for security risks.
 
 If a finding raises more than one of these questions, consult each relevant specialist and assess the finding once. If none apply, assess the review directly.
 
@@ -203,18 +205,12 @@ Choose one smallest improvement:
 - Drop unsupported assertions. Keep a focused open question when a concrete path has a material consequence and one missing fact would settle it.
 - Rebalance severity so high-risk issues are not buried
 
-### Step 11: End with one next action
+### Step 11: Give a prioritized next-action list for the developer
 
-Every output must end with one concrete next move.
+Combine what survived across `Findings`, `Missing Important Findings`, `Open Questions`, `Clean Code Violations`, and `Security Violations` into a short, prioritized numbered list of what the developer should do next on the code and tests.
 
-Examples:
-
-- Run a targeted second pass on one risk area
-- Drop the review from benchmark acceptance
-- Promote one stronger review template
-- Re-run with one stricter grounding rule
-
-Choose the smallest next move that improves trust fastest.
+- List the concrete code, test, or verification steps needed to ship the change safely, ordered by priority.
+- If the code review is `Not safe to rely on`, state which area needs a fresh code review before making changes.
 
 ## Verdict Rules
 
@@ -249,6 +245,24 @@ Strong review | Usable review | Mixed review | Weak review
 ## Safe To Act On
 Safe to act on | Safe with caution | Needs targeted second pass | Not safe to rely on
 
+## Findings
+- [finding/recommendation] -> Keep | Narrow | Drop | Ask — [decisive file/assertion/control evidence; flag any conflict between required fixes and the merge verdict]
+
+## Missing Important Findings
+- [finding or "None"]
+
+## Open Questions
+- [missing fact, owner, what each answer changes, and Hold vs. Non-blocking; or "None"]
+
+## Clean Code Violations
+- [result from `clean-code-guardian`: CLEAN | NEEDS FIX | REJECT — list what must change because it is not clean code (`file:line`), or "CLEAN"]
+
+## Security Violations
+- [result from `security-and-hardening`: Confirmed security bug | Open question | None (`file:line`)]
+
+## Next Action
+1. [concrete code, test, or verification steps needed to ship the change safely, ordered by priority]
+
 ## Dimension Scores
 - Grounding: Strong | Acceptable | Weak | Failing
 - Risk focus: Strong | Acceptable | Weak | Failing
@@ -266,23 +280,11 @@ Safe to act on | Safe with caution | Needs targeted second pass | Not safe to re
 ## Dominant Failure Mode
 Ungrounded review | Missed-risk review | Inflated review | Noisy review | Under-actionable review | Mixed review
 
-## Missing Important Findings
-- [finding or "None"]
-
 ## Inflated Or Weak Findings
 - [finding or "None"]
 
-## Recommendation Dispositions
-- [finding/recommendation] -> Keep | Narrow | Drop | Ask — [decisive file/assertion/control evidence; flag any conflict between required fixes and the merge verdict]
-
-## Open Questions
-- [missing fact, owner, what each answer changes, and Hold vs. Non-blocking; or "None"]
-
 ## Smallest Improvement
 [one concrete change]
-
-## Next Action
-[one concrete next move]
 ```
 
 ## Red Flags

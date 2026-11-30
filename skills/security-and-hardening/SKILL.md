@@ -1,7 +1,7 @@
 ---
 name: security-and-hardening
 allowed-tools: [get_evidence, git_show]
-description: Hardens code against vulnerabilities. Use when handling user input, authentication, data storage, or external integrations. Use when building any feature that accepts untrusted data, manages user sessions, or interacts with third-party services.
+description: Hardens code against vulnerabilities. Use when handling user input, authentication, data storage, or external integrations. Use when building any feature that accepts untrusted data, manages user sessions, or interacts with third-party services. Reviews code changes and verifies security claims for injection, missing auth checks, exposed secrets, and unsafe external input.
 ---
 
 # Security and Hardening
@@ -384,8 +384,8 @@ When consulted during a read-only code review assessment (no shell, scanner, or 
 
 - Identify: (1) the protected asset or action, (2) the trust boundary affected by the diff, (3) the actual control reached on the changed path, and (4) whether the code enforces a boundary or only records telemetry about it.
 - Do **not** demand duplicate authorization or validation checks if a shared policy or upstream boundary already enforces them on that path — and do **not** assume enforcement exists unless the evidence shows the path reaches it.
-- Do **not** cite `npm audit`, browser DevTools, or generic web-checklist items that cannot be verified in a read-only diff as proof of exposure.
-- If a security claim depends on deployment configuration, upstream caller trust, or policy wiring outside the diff/saved evidence, name the exact missing fact and owner so the parent can ask a conditional-hold question rather than asserting a vulnerability.
+- Do **not** cite external scanners, runtime inspection tools, or generic checklist items that cannot be verified in a read-only diff as proof of exposure.
+- If a security claim depends on deployment configuration, upstream caller trust, or policy wiring outside the diff/saved evidence, name the exact missing fact and owner as a conditional-hold open question rather than asserting a vulnerability.
 
 ## Security Review Checklist
 

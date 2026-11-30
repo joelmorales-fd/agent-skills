@@ -98,10 +98,10 @@ New code must follow these rules. Flag any violation.
 
 When consulted during a read-only code review assessment (rather than a standalone implementation audit):
 
-- Distinguish **binding repository rules** and **observable defects** (hidden side effects, test-specific logic, test/demo code committed under production sources like `src/main`) from **design preferences** (file count, class count, or line-count guidelines).
+- Distinguish **binding repository rules** and **observable defects** (hidden side effects, test-specific logic, test/demo code committed under production sources) from **design preferences** (file count, class count, or line-count guidelines).
 - Do **not** flag a new file, new class, or helper as a blocker solely because it is new; ask whether it makes the next real change or test harder to understand or maintain.
-- Flag test/demo classes placed under production sources (`src/main`) as a **placement/hygiene issue** (recommend moving or deleting if test-only), not as a proven production memory leak unless a reachable runtime owner is shown.
-- Check whether a review's **proposed refactor** actually improves the design (for example, changing a parameter to an interface that lacks the required method and casting internally hides coupling rather than removing it — keep the coupling observation, reject the broken fix).
+- Flag test/demo code placed under production sources as a **placement/hygiene issue** (recommend moving or deleting if test-only), not as a proven runtime defect unless a reachable production caller is shown.
+- Check whether a review's **proposed refactor** actually improves the design rather than hiding coupling behind extra indirection or unsafe workarounds — keep valid observations, reject broken fixes.
 - Return a concise answer: the claim or file checked, the decisive code evidence, whether it is a defect / policy issue / non-blocking improvement / no finding, and the smallest useful correction.
 
 ## Output Format
